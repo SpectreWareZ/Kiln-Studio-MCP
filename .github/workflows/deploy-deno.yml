@@ -19,4 +19,4 @@ jobs:
           DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
         run: |
           if [ -z "$DENO_DEPLOY_TOKEN" ]; then echo "Set repository secret DENO_DEPLOY_TOKEN and variable DENO_PROJECT"; exit 1; fi
-          npx -y deployctl deploy --project="${{ vars.DENO_PROJECT }}" --token="$DENO_DEPLOY_TOKEN" --prod --entrypoint=server/index.ts
+          deno run -A jsr:@deno/deployctl deploy --project="${{ vars.DENO_PROJECT }}" --token="$DENO_DEPLOY_TOKEN" --prod server/index.ts
