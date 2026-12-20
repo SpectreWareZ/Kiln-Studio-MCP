@@ -1,0 +1,22 @@
+name: Deploy KILN MCP server to Deno Deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["server/**", "deno.json", ".github/workflows/deploy-deno.yml"]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Deploy
+        env:
+          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DENO_DEPLOY_TOKEN" ]; then echo "Set repository secret DENO_DEPLOY_TOKEN and variable DENO_PROJECT"; exit 1; fi
+          npx -y deployctl deploy --project="${{ vars.DENO_PROJECT }}" --token="$DENO_DEPLOY_TOKEN" --prod --entrypoint=server/index.ts
