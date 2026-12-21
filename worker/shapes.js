@@ -1,4 +1,4 @@
-// FORMA shared geometry library (plain JS, no dependencies). Used by the MCP edge function and the app.
+// KILN Studio shared geometry library (plain JS, no dependencies). Used by the MCP edge function and the app.
 // A mesh is { v:[[x,y,z]...], f:[[i,j,k,...]...], s:smooth }. Units = studs, Y up, centered on the origin.
 const TAU = Math.PI * 2;
 const isNum = (x) => typeof x === "number" && isFinite(x);

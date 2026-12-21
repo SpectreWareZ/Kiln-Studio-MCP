@@ -1,6 +1,6 @@
 /* ---------------- 10-core.js ---------------- */
 import * as B from "./blender.js";
-// FORMA Mesh Engine 1.5 (plain JS, no dependencies, no Blender server).
+// KILN Studio Mesh Engine 1.5 (plain JS, no dependencies, no Blender server).
 // Runs natively inside the app (window.FE) and in the MCP edge function. Y is up, units are studs.
 // A scene is { parts:[{id,name,shape,pos,rot,size,mesh?,...}], joints:[], anims:[] } exactly like the app's project data.
 // This file is generated: edit engine-src/*.js and run `node tools/build-engine.mjs`.
@@ -985,7 +985,7 @@ export function formatReport(rep) {
 }
 
 /* ---------------- 70-v11.js ---------------- */
-/* FORMA engine v11: curve surfaces, staged pipeline, fit checks / hinges / symmetry, reference matching, surface PBR */
+/* KILN Studio engine v11: curve surfaces, staged pipeline, fit checks / hinges / symmetry, reference matching, surface PBR */
 var V11=(()=>{
 const num=(x,d)=>typeof x==="number"&&isFinite(x)?x:d, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), r3=x=>Math.round(x*1000)/1000;
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];

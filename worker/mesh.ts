@@ -1,4 +1,4 @@
-// Mesh helpers for the FORMA / BloxBlender MCP endpoint.
+// Mesh helpers for the KILN Studio / BloxBlender MCP endpoint.
 // A mesh part stores: part.mesh = { v: [[x,y,z],...], f: [[i,j,k,...],...], s: smooth(bool) }
 // Vertices are in studs, local to the part (part.pos / part.rot move it, part.size scales it, default [1,1,1]).
 

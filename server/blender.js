@@ -1,7 +1,7 @@
 import { circle } from "./looptools.js";
 import { manifoldBool } from "./manifold.js";
 import { loopCut, bridge } from "./halfedge.js";
-// FORMA Blender toolkit (plain JS, no dependencies). Used by the MCP edge function and by the app.
+// KILN Studio Blender toolkit (plain JS, no dependencies). Used by the MCP edge function and by the app.
 // A mesh is { v:[[x,y,z]...], f:[[i,j,k,...]...], s:smooth }. Units = studs, Y up. Faces are counter-clockwise seen from outside.
 // Every function returns a NEW mesh (inputs are never changed) and throws Error("...") with a readable message.
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
@@ -690,7 +690,7 @@ export function info(m) {
 }
 /** Wavefront OBJ text of mesh parts (world space). parts = scene parts that have .mesh; opens in real Blender. */
 export function toObj(parts, name) {
-  const L = ["# FORMA export (Y up, 1 stud = 1 unit)", "o " + (name || "FORMA")]; let off = 1;
+  const L = ["# KILN Studio export (Y up, 1 stud = 1 unit)", "o " + (name || "KILN Studio")]; let off = 1;
   for (const p of parts) {
     const mesh = p.mesh || (p.shape ? primMesh(p.shape) : null); if (!mesh) continue; const W = worldVerts({ mesh, size: p.size, rot: p.rot, pos: p.pos });
     L.push("g " + String(p.name || "part").replace(/\s+/g, "_"));

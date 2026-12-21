@@ -1,5 +1,5 @@
 /* =====================================================================
- *  FORMA Mesh Engine 1.5 - mesh import / export (no DOM, no dependencies)
+ *  KILN Studio Mesh Engine 1.5 - mesh import / export (no DOM, no dependencies)
  *
  *  A mesh is { v:[[x,y,z],...], f:[[i,j,k,...],...], uv?:[ [[u,v],...] per face ], s?:smooth }.
  *  Importers return { meshes:[{name, mesh, color?}], warnings:[] } with node transforms already applied.
@@ -8,8 +8,8 @@
  *  (DecompressionStream) and in Node (zlib).
  * ===================================================================== */
 export const MESH_IO_VERSION = "2.0.0";
-export const IMPORT_FORMATS = ["obj", "stl", "ply", "off", "glb", "gltf", "dae", "fbx", "3ds", "3mf", "x3d", "zip"];
-export const EXPORT_FORMATS = [
+export const IMPORT_KILN StudioTS = ["obj", "stl", "ply", "off", "glb", "gltf", "dae", "fbx", "3ds", "3mf", "x3d", "zip"];
+export const EXPORT_KILN StudioTS = [
   { id: "glb", label: "glTF Binary (.glb)", ext: "glb", note: "Blender, Unity, Unreal, Godot, Three.js, web viewers. Colours, PBR, UVs." },
   { id: "gltf", label: "glTF (.gltf)", ext: "gltf", note: "Same as GLB with the data embedded in a text file." },
   { id: "obj", label: "Wavefront (.obj + .mtl)", ext: "obj", note: "Opens everywhere. Colours in the .mtl, UVs included." },
@@ -21,7 +21,7 @@ export const EXPORT_FORMATS = [
   { id: "off", label: "OFF (.off)", ext: "off", note: "Research meshes, MeshLab." },
   { id: "3mf", label: "3MF (.3mf)", ext: "3mf", note: "Modern 3D printing with colours." },
   { id: "x3d", label: "X3D (.x3d)", ext: "x3d", note: "Web 3D standard." },
-  { id: "json", label: "FORMA mesh JSON (.json)", ext: "json", note: "Plain vertices + faces for scripts." },
+  { id: "json", label: "KILN Studio mesh JSON (.json)", ext: "json", note: "Plain vertices + faces for scripts." },
 ];
 
 /* ---------------------------------------------------------------- zlib hook */
@@ -478,7 +478,7 @@ const safe = (s) => String(s || "Part").replace(/[^\w.-]+/g, "_");
 const fileBase = (n) => safe(n || "forma");
 
 export function writeOBJ(parts, name) {
-  const mtl = ["# FORMA Mesh Engine 1.5"], out = ["# FORMA Mesh Engine 1.5 export", "mtllib " + fileBase(name) + ".mtl"]; let vo = 1, uo = 1;
+  const mtl = ["# KILN Studio Mesh Engine 1.5"], out = ["# KILN Studio Mesh Engine 1.5 export", "mtllib " + fileBase(name) + ".mtl"]; let vo = 1, uo = 1;
   parts.forEach((p, i) => {
     const mn = "mat_" + i; const c = hexRgb(p.color); mtl.push("newmtl " + mn, "Kd " + f3(c[0] / 255) + " " + f3(c[1] / 255) + " " + f3(c[2] / 255), "Ka 0 0 0", "d " + (p.pbr && p.pbr.opacity != null ? p.pbr.opacity : 1), "");
     out.push("o " + safe(p.name) + "_" + i, "usemtl " + mn); for (const v of p.v) out.push("v " + f3(v[0]) + " " + f3(v[1]) + " " + f3(v[2]));
@@ -493,13 +493,13 @@ export function writeSTL(parts, name, ascii) {
   const tris = []; for (const p of parts) { const T = triangulate({ v: p.v, f: p.f }); for (const t of T.f) tris.push([p.v[t[0]], p.v[t[1]], p.v[t[2]]]); }
   const nrm = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
   if (ascii) { const o = ["solid " + fileBase(name)]; for (const t of tris) { const n = nrm(t[0], t[1], t[2]); o.push(" facet normal " + n.map(f3).join(" "), "  outer loop", ...t.map((v) => "   vertex " + v.map(f3).join(" ")), "  endloop", " endfacet"); } o.push("endsolid " + fileBase(name)); return [{ name: fileBase(name) + ".stl", data: o.join("\n") + "\n", mime: "model/stl" }]; }
-  const b = new Uint8Array(84 + tris.length * 50), dv = new DataView(b.buffer); b.set(te("FORMA Mesh Engine 1.5 binary STL"), 0); dv.setUint32(80, tris.length, true);
+  const b = new Uint8Array(84 + tris.length * 50), dv = new DataView(b.buffer); b.set(te("KILN Studio Mesh Engine 1.5 binary STL"), 0); dv.setUint32(80, tris.length, true);
   tris.forEach((t, i) => { const o = 84 + i * 50, n = nrm(t[0], t[1], t[2]); [n, t[0], t[1], t[2]].forEach((v, k) => { for (let j = 0; j < 3; j++) dv.setFloat32(o + k * 12 + j * 4, v[j], true); }); });
   return [{ name: fileBase(name) + ".stl", data: b, mime: "model/stl" }];
 }
 export function writePLY(parts, name) {
   let nv = 0, nf = 0; for (const p of parts) { nv += p.v.length; nf += triCountOf(p); }
-  const head = "ply\nformat binary_little_endian 1.0\ncomment FORMA Mesh Engine 1.5\nelement vertex " + nv + "\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face " + nf + "\nproperty list uchar int vertex_indices\nend_header\n";
+  const head = "ply\nformat binary_little_endian 1.0\ncomment KILN Studio Mesh Engine 1.5\nelement vertex " + nv + "\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face " + nf + "\nproperty list uchar int vertex_indices\nend_header\n";
   const h = te(head), vb = new Uint8Array(nv * 15), fb = new Uint8Array(nf * 13), vd = new DataView(vb.buffer), fd = new DataView(fb.buffer); let vi = 0, fi = 0, base = 0;
   for (const p of parts) { const c = hexRgb(p.color); for (const v of p.v) { vd.setFloat32(vi, v[0], true); vd.setFloat32(vi + 4, v[1], true); vd.setFloat32(vi + 8, v[2], true); vb[vi + 12] = c[0]; vb[vi + 13] = c[1]; vb[vi + 14] = c[2]; vi += 15; } for (const t of triangulate({ v: p.v, f: p.f }).f) { fb[fi] = 3; fd.setInt32(fi + 1, t[0] + base, true); fd.setInt32(fi + 5, t[1] + base, true); fd.setInt32(fi + 9, t[2] + base, true); fi += 13; } base += p.v.length; }
   return [{ name: fileBase(name) + ".ply", data: concat([h, vb, fb]), mime: "application/octet-stream" }];
@@ -522,7 +522,7 @@ export function buildGLTF(parts, name, embed) {
     mats.push(mat); meshes.push({ name: safe(p.name), primitives: [{ attributes: attrs, indices: accs.length - 1, material: mats.length - 1, mode: 4 }] }); nodes.push({ name: safe(p.name), mesh: meshes.length - 1 });
   });
   const bin = concat(bufs), padN = (4 - (bin.length % 4)) % 4, binP = padN ? concat([bin, new Uint8Array(padN)]) : bin;
-  const json = { asset: { version: "2.0", generator: "FORMA Mesh Engine 1.5" }, scene: 0, scenes: [{ name: name || "FORMA", nodes: nodes.map((_, i) => i) }], nodes, meshes, materials: mats, accessors: accs, bufferViews: views, buffers: [{ byteLength: binP.length }] };
+  const json = { asset: { version: "2.0", generator: "KILN Studio Mesh Engine 1.5" }, scene: 0, scenes: [{ name: name || "KILN Studio", nodes: nodes.map((_, i) => i) }], nodes, meshes, materials: mats, accessors: accs, bufferViews: views, buffers: [{ byteLength: binP.length }] };
   return { json, bin: binP };
 }
 export function writeGLB(parts, name) {
@@ -545,7 +545,7 @@ export function writeDAE(parts, name) {
       `<vertices id="${id}-v"><input semantic="POSITION" source="#${id}-pos"/></vertices><triangles material="m${i}" count="${cd.tris}"><input semantic="VERTEX" source="#${id}-v" offset="0"/><input semantic="NORMAL" source="#${id}-nor" offset="0"/>${cd.hasUV ? `<input semantic="TEXCOORD" source="#${id}-uv" offset="0" set="0"/>` : ""}<p>${cd.idx.join(" ")}</p></triangles></mesh></geometry>`);
     nd.push(`<node id="n${i}" name="${esc(p.name)}" type="NODE"><instance_geometry url="#${id}"><bind_material><technique_common><instance_material symbol="m${i}" target="#m${i}"/></technique_common></bind_material></instance_geometry></node>`);
   });
-  const xml = `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>FORMA Mesh Engine 1.5</authoring_tool></contributor><unit name="meter" meter="1"/><up_axis>Y_UP</up_axis></asset><library_effects>${fx.join("")}</library_effects><library_materials>${mt.join("")}</library_materials><library_geometries>${ge.join("")}</library_geometries><library_visual_scenes><visual_scene id="Scene" name="Scene">${nd.join("")}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>\n`;
+  const xml = `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>KILN Studio Mesh Engine 1.5</authoring_tool></contributor><unit name="meter" meter="1"/><up_axis>Y_UP</up_axis></asset><library_effects>${fx.join("")}</library_effects><library_materials>${mt.join("")}</library_materials><library_geometries>${ge.join("")}</library_geometries><library_visual_scenes><visual_scene id="Scene" name="Scene">${nd.join("")}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>\n`;
   return [{ name: fileBase(name) + ".dae", data: xml, mime: "model/vnd.collada+xml" }];
 }
 export function writeX3D(parts, name) {
@@ -592,7 +592,7 @@ export function writeFBX(parts, name) {
     conns.push(N("C", ["OO", BigInt(mid), BigInt(0)]), N("C", ["OO", BigInt(gid), BigInt(mid)]), N("C", ["OO", BigInt(mtid), BigInt(mid)]));
   });
   const nodes = [
-    N("FBXHeaderExtension", [], [N("FBXHeaderVersion", [1003]), N("FBXVersion", [7400]), N("Creator", ["FORMA Mesh Engine 1.5"])]),
+    N("FBXHeaderExtension", [], [N("FBXHeaderVersion", [1003]), N("FBXVersion", [7400]), N("Creator", ["KILN Studio Mesh Engine 1.5"])]),
     N("GlobalSettings", [], [N("Version", [1000]), N("Properties70", [], [P("UpAxis", "int", "Integer", "", 1), P("UpAxisSign", "int", "Integer", "", 1), P("FrontAxis", "int", "Integer", "", 2), P("FrontAxisSign", "int", "Integer", "", 1), P("CoordAxis", "int", "Integer", "", 0), P("CoordAxisSign", "int", "Integer", "", 1), P("UnitScaleFactor", "double", "Number", "", 1)])]),
     N("Definitions", [], [N("Version", [100]), N("Count", [1 + geomObjs.length * 3]), N("ObjectType", ["GlobalSettings"], [N("Count", [1])]), N("ObjectType", ["Model"], [N("Count", [modelObjs.length])]), N("ObjectType", ["Geometry"], [N("Count", [geomObjs.length])]), N("ObjectType", ["Material"], [N("Count", [matObjs.length])])]),
     N("Objects", [], [...geomObjs, ...modelObjs, ...matObjs]), N("Connections", [], conns),

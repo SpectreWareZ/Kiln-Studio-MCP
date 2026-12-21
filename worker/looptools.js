@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Simplified adaptation of "Circle" from Blender's LoopTools add-on (Bart Crouch, Vladimir Spivak and contributors).
-// Changed for FORMA, December 2026: plain {v,f} meshes; Newell plane and mean radius instead of least-squares fit.
+// Changed for KILN Studio, December 2026: plain {v,f} meshes; Newell plane and mean radius instead of least-squares fit.
 export function circle(m, o) {
   const L = o && o.loop;
   if (!Array.isArray(L) || L.length < 3 || new Set(L).size !== L.length || L.some((i) => !m.v[i])) throw new Error("circle needs loop:[vertex ids in order], at least 3");

@@ -5520,7 +5520,7 @@ async function runCodeViaApp(key, a) {
   const id = crypto.randomUUID(), ck = key + "_code", src = String(a.code || "").slice(0, 1e5), timeout = Math.max(1e3, Math.min(6e4, Math.round(+a.timeout_ms || 15e3)));
   if (!src.trim()) throw new Error("code is empty");
   await saveRow(ck, { id, src, timeout, status: "pending", t: Date.now() }, "mcp");
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     await new Promise((r) => setTimeout(r, 800));
     const s = (await getRow(ck))?.scene;
     if (s && s.id === id && s.status === "done") return s.result;

@@ -1,4 +1,4 @@
-// FORMA shared rig definitions (plain JS, no deps). Used by the MCP edge function and the app.
+// KILN Studio shared rig definitions (plain JS, no deps). Used by the MCP edge function and the app.
 const M_NECK = [-1, 0, 0, 0, 0, 1, 0, 1, 0];
 const M_RSH = [0, 0, 1, 0, 1, 0, -1, 0, 0];
 const M_LSH = [0, 0, -1, 0, 1, 0, 1, 0, 0];
