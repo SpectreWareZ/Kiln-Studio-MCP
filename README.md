@@ -12,25 +12,31 @@ Own, self-contained MCP server for **KILN Studio** — no FORMA/Supabase backend
 
 ## Live hosting
 
-GitHub Pages is static and **cannot run this MCP server** (it cannot answer the app's long-polling or
-MCP JSON-RPC POSTs). This repo contains:
+**Live MCP endpoint (Cloudflare Workers):** `https://kiln-studio-mcp.projectxz.workers.dev/?key=<your key>`
+**Health check:** https://kiln-studio-mcp.projectxz.workers.dev/health
 
-1. `site/` → GitHub Pages project home/docs (deployed by `.github/workflows/pages.yml`)
-2. `server/` → Deno server, ready for **Deno Deploy** (recommended; uses Deno KV automatically)
+The Worker uses Cloudflare D1 for scene/code/screenshot state and includes all 61 tools.
+GitHub Pages (`site/`) only serves this documentation page; it cannot run an MCP server.
 
-### Deploy on Deno Deploy
+### Cloudflare Workers
 
-1. Create a Deno Deploy project connected to this GitHub repository.
-2. Entrypoint: `server/index.ts`.
-3. No environment variables are needed. Deno KV is used for scene/code/screenshot state.
-4. Open `https://<project>.deno.dev/health` — expect
-   `{"ok":true,"name":"kiln-studio-mcp","version":"1.0.0","tools":61,"storage":"deno-kv"}`.
-5. In KILN Studio: **Connectors → My endpoint → own server URL**, paste
-   `https://<project>.deno.dev/?key=<your app key>` (your key is the `key=` parameter shown in
-   Connectors). The same URL works as the MCP endpoint in your AI client.
+- Source: `worker/index.ts` (same tools, D1 storage, no Deno APIs)
+- Schema: `worker/schema.sql`
+- Config: `worker/wrangler.toml`
+- Bundle: `worker.js`
 
-A GitHub Actions workflow (`.github/workflows/deploy-deno.yml`) is included for token-based
-deployments. Add repository secrets `DENO_DEPLOY_TOKEN` and variable `DENO_PROJECT` to use it.
+Deploy with Wrangler (on a desktop/CI, not on Android):
+```bash
+npx wrangler d1 create kiln-studio-mcp
+npx wrangler d1 execute kiln-studio-mcp --remote --file worker/schema.sql
+npx wrangler deploy
+```
+The live Worker was deployed through the Cloudflare API with D1 binding `DB`.
+
+### Deno Deploy (optional alternative)
+
+The original Deno + KV entrypoint is `server/index.ts`. GitHub Pages is static and cannot run it.
+Deploy it on Deno Deploy if you prefer that runtime; no environment variables are needed there.
 
 ### Local run
 

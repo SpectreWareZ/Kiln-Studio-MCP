@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS scenes (
+  key TEXT PRIMARY KEY,
+  scene TEXT NOT NULL,
+  v INTEGER NOT NULL,
+  by TEXT,
+  updated_at TEXT
+);

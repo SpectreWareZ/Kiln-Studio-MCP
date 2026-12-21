@@ -1,0 +1,8 @@
+name = "kiln-studio-mcp"
+main = "index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kiln-studio-mcp"
+database_id = "32c61d59-f63d-4114-9df6-b0736e36ea6d"
