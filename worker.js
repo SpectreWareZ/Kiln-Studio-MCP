@@ -5317,6 +5317,8 @@ var STUDIO_TOOLS = [
   { name: "snapshot_scene", description: "Save the current scene as a named safety snapshot in the MCP server storage (one slot per key).", inputSchema: { type: "object", properties: { name: { type: "string" } } } },
   { name: "restore_snapshot", description: "Restore the last snapshot_scene snapshot into the app scene (overwrites current scene).", inputSchema: { type: "object", properties: {} } },
   { name: "clear_snapshot", description: "Delete the saved snapshot for this MCP key.", inputSchema: { type: "object", properties: {} } },
+  { name: "export_model", description: "Export the current/selected scene to a mesh file in the app's Downloads using the app exporter (OBJ, STL, GLB, glTF, FBX, DAE, 3MF, X3D, JSON, ...). Requires the app open with MCP Live on.", inputSchema: { type: "object", properties: { format: { type: "string", enum: EXPORT_FORMATS.map((f) => f.id) }, selected_only: { type: "boolean" } }, required: ["format"] } },
+  { name: "export_rbxm", description: "Export the current scene as a Roblox .rbxm (parts, meshes, rig, animations) into the app's Downloads. Requires the app open with MCP Live on.", inputSchema: { type: "object", properties: {} } },
   { name: "undo", description: "Undo the last app edit using KILN Studio's own editor history. Requires the app open with MCP Live on.", inputSchema: { type: "object", properties: {} } },
   { name: "redo", description: "Redo the last undone edit using KILN Studio's own editor history. Requires the app open with MCP Live on.", inputSchema: { type: "object", properties: {} } }
 ];
@@ -5447,6 +5449,18 @@ async function runStudioTool(tn, a, S, ctx) {
   if (tn === "clear_snapshot") {
     await ctx.deleteRow(ctx.key + "_snapshot");
     return { scene: { cleared: true }, dirty: false };
+  }
+  if (tn === "export_model") {
+    const fmt = String(a.format || "");
+    if (!EXPORT_FORMATS.some((f) => f.id === fmt)) throw new Error("unsupported export format; use list_export_formats");
+    const r = await ctx.runCodeViaApp(ctx.key, { code: "forma.exportFile(" + JSON.stringify(fmt) + "," + (a.selected_only ? "true" : "false") + "); return true;", timeout_ms: 3e4 });
+    if (r && r.ok === false) throw new Error(r.error || "export failed");
+    return { scene: { ok: true, format: fmt, selected_only: !!a.selected_only, note: "The app saved the export file to Downloads." }, dirty: false };
+  }
+  if (tn === "export_rbxm") {
+    const r = await ctx.runCodeViaApp(ctx.key, { code: "forma.exportRbxm(); return true;", timeout_ms: 3e4 });
+    if (r && r.ok === false) throw new Error(r.error || "Roblox export failed");
+    return { scene: { ok: true, format: "rbxm", note: "The app saved the .rbxm to Downloads." }, dirty: false };
   }
   if (tn === "undo" || tn === "redo") {
     if (!ctx.runCodeViaApp) throw new Error("editor history bridge unavailable");
