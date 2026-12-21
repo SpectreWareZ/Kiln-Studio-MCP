@@ -4,6 +4,7 @@ import { cleanMesh, primitive, lathe, extrude } from "./mesh.ts";
 import { EXT_TOOLS, EXT_NAMES, ASYNC_TOOLS, runExt } from "./tools2.ts";
 import { BL_TOOLS, BL_NAMES, runBlender } from "./tools3.ts";
 import { FE_TOOLS, FE_NAMES, runEngine } from "./tools4.ts";
+import { STUDIO_TOOLS, runStudioTool } from "./studio_tools.ts";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +36,10 @@ async function saveRow(key: string, scene: any, by: string) {
   mem.set(key, row);
   return v;
 }
+async function deleteRow(key: string) {
+  if (DB) await DB.prepare("DELETE FROM scenes WHERE key = ?").bind(key).run();
+  mem.delete(key);
+}
 const blank = () => ({ name: "Untitled", nid: 1, uid: 1, parts: [], joints: [] });
 const num3 = (a: any, d: number[]) => Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === "number" && isFinite(x)) ? a : d;
 const SH = ["block", "ball", "cyl", "wedge"];
@@ -51,6 +56,7 @@ const MESH_COMMON = {
 
 const RUN_CODE_TOOL = { name: "run_code", description: "WRITE YOUR OWN CODE AND RUN IT. Executes your JavaScript inside the user's KILN Studio app (it must be open with MCP Live on). The code is the body of an async function with a `forma` object: forma.addMesh({name,vertices,faces,color,pos,smooth}), forma.addShape(kind,params,opts), forma.addPart({shape,pos,size,color}), forma.update(id,fields), forma.remove(id), forma.clear(), forma.unwrap(id,{mode}), forma.exportModel(format), forma.scene (parts, joints), forma.BL (Blender-style mesh library: primMesh, runStack, boolean, join...), forma.FE (Mesh Engine 1.5: unwrap, analyze, meshStats, separateLoose, autoRig...), forma.FG (shapes: make, KINDS), forma.IO (import/export formats). Use `return` to send back a value and console.log for output. Returns {ok, result, logs, error}. Errors tell you the message so you can fix the code and run again.", inputSchema: { type: "object", properties: { code: { type: "string" }, timeout_ms: { type: "integer", description: "default 15000, max 60000" } }, required: ["code"] } };
 const TOOLS = [
+  ...STUDIO_TOOLS,
   { name: "get_scene", description: "Return the whole KILN Studio scene (parts, meshes and joints).", inputSchema: { type: "object", properties: {} } },
   { name: "add_part", description: "Add a part. shape: block|ball|cyl|wedge. pos/rot(deg)/size are [x,y,z] in studs. color is a #rrggbb hex.", inputSchema: { type: "object", properties: { name: { type: "string" }, shape: { type: "string", enum: SH }, color: { type: "string" }, pos: { type: "array", items: { type: "number" } }, rot: { type: "array", items: { type: "number" } }, size: { type: "array", items: { type: "number" } } } } },
   { name: "update_part", description: "Change fields of the part (or mesh) with the given id.", inputSchema: { type: "object", properties: { id: { type: "number" }, name: { type: "string" }, shape: { type: "string" }, color: { type: "string" }, pos: { type: "array", items: { type: "number" } }, rot: { type: "array", items: { type: "number" } }, size: { type: "array", items: { type: "number" } } }, required: ["id"] } },
@@ -303,6 +309,11 @@ async function handle(req: Request) {
         if (/boolean/.test(JSON.stringify(args))) await loadManifold();
         const row = await getRow(key);
         const S = { ...blank(), ...(row?.scene || {}) };
+        const studioResult = await runStudioTool(tn, args, S, { key, getRow, saveRow, deleteRow, runCodeViaApp });
+        if (studioResult) {
+          if (studioResult.dirty) await saveRow(key, S, "mcp");
+          return ok({ content: [{ type: "text", text: JSON.stringify(studioResult.scene) }] });
+        }
         const r = runTool(tn, args, S);
         if (r.dirty) await saveRow(key, S, "mcp");
         return ok({ content: [{ type: "text", text: JSON.stringify(r.scene) }] });

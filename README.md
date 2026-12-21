@@ -2,7 +2,7 @@
 
 Own, self-contained MCP server for **KILN Studio** — no FORMA/Supabase backend required.
 
-- **61 MCP tools** (core, modeling, Blender-style operators, mesh engine)
+- **77 MCP tools** (core, modeling, Blender-style operators, mesh engine)
 - **Stores scene/run_code/screenshot queues in Deno KV** (in-memory fallback locally)
 - One HTTP endpoint serves both:
   - the KILN Studio app relay (`POST {type:"scene"}`, `GET ?since=`, `code=1`, `POST {type:"code"}`, `POST {type:"shot"}`)
@@ -15,7 +15,7 @@ Own, self-contained MCP server for **KILN Studio** — no FORMA/Supabase backend
 **Live MCP endpoint (Cloudflare Workers):** `https://kiln-studio-mcp.projectxz.workers.dev/?key=<your key>`
 **Health check:** https://kiln-studio-mcp.projectxz.workers.dev/health
 
-The Worker uses Cloudflare D1 for scene/code/screenshot state and includes all 61 tools.
+The Worker uses Cloudflare D1 for scene/code/screenshot state and includes all 77 tools.
 GitHub Pages (`site/`) only serves this documentation page; it cannot run an MCP server.
 
 ### Cloudflare Workers
@@ -53,7 +53,7 @@ The app's My endpoint connector already polls `?since=N` and posts scenes; this 
 same protocol so no MCP bridge is required. Use the own-server URL field in the app's Connectors
 dialog to point the app at your deployed endpoint.
 
-## Tools (61)
+## Tools (77)
 
 ### Core (19)
 `add_extrude`, `add_joint`, `add_lathe`, `add_mesh`, `add_mesh_shape`, `add_part`, `clear`,
@@ -74,6 +74,12 @@ dialog to point the app at your deployed endpoint.
 ### Mesh engine (10)
 `apply_material`, `attach_parts`, `auto_fix`, `auto_rig`, `build_model`, `engine_guide`,
 `ground_model`, `repair_mesh`, `unwrap_uv`, `validate_scene`
+
+### Studio / selection / safety (16)
+`get_scene_summary`, `get_part`, `find_parts`, `select_parts`, `get_selection`,
+`clear_selection`, `delete_selected`, `duplicate_selected`, `list_materials`,
+`list_animation_presets`, `list_export_formats`, `snapshot_scene`, `restore_snapshot`,
+`clear_snapshot`, `undo`, `redo`
 
 ## Security
 

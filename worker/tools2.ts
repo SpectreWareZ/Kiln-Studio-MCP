@@ -6,7 +6,7 @@ import * as R from "./rig.js";
 const HEX = /^#[0-9a-f]{6}$/i;
 const num3 = (a: any, d: number[]) => Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === "number" && isFinite(x)) ? a : d;
 const V3 = { type: "array", items: { type: "number" } };
-const ROBLOX_MATS = ["Plastic", "SmoothPlastic", "Neon", "Wood", "Marble", "Concrete", "Brick", "Metal", "Grass", "Fabric", "Ice", "Glass"];
+export const ROBLOX_MATS = ["Plastic", "SmoothPlastic", "Neon", "Wood", "Marble", "Concrete", "Brick", "Metal", "Grass", "Fabric", "Ice", "Glass"];
 const MAXV = 12000, MAXF = 24000;
 
 function cleanPbr(a: any) {

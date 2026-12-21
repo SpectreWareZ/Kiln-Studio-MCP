@@ -8,8 +8,8 @@
  *  (DecompressionStream) and in Node (zlib).
  * ===================================================================== */
 export const MESH_IO_VERSION = "2.0.0";
-export const IMPORT_KILN StudioTS = ["obj", "stl", "ply", "off", "glb", "gltf", "dae", "fbx", "3ds", "3mf", "x3d", "zip"];
-export const EXPORT_KILN StudioTS = [
+export const IMPORT_FORMATS = ["obj", "stl", "ply", "off", "glb", "gltf", "dae", "fbx", "3ds", "3mf", "x3d", "zip"];
+export const EXPORT_FORMATS = [
   { id: "glb", label: "glTF Binary (.glb)", ext: "glb", note: "Blender, Unity, Unreal, Godot, Three.js, web viewers. Colours, PBR, UVs." },
   { id: "gltf", label: "glTF (.gltf)", ext: "gltf", note: "Same as GLB with the data embedded in a text file." },
   { id: "obj", label: "Wavefront (.obj + .mtl)", ext: "obj", note: "Opens everywhere. Colours in the .mtl, UVs included." },
